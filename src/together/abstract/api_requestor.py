@@ -686,6 +686,9 @@ class APIRequestor:
                 raise error.Timeout("Request timed out") from e
             except aiohttp.ClientError as e:
                 utils.log_warn("Error reading API response")
+                raise error.APIConnectionError(
+                    "Error reading API response"
+                ) from e
 
             if content_type in ["application/octet-stream", "audio/wav", "audio/mpeg"]:
                 # Binary content - keep as bytes
@@ -759,3 +762,4 @@ class AioHTTPSession(AsyncContextManager[aiohttp.ClientSession]):
 
         if self._should_close_session:
             await self._session.__aexit__(exc_type, exc_value, traceback)
+
