@@ -69,7 +69,7 @@ make tests
 ```
 
 #### Integration Tests
-> 🚧 Warning: Integration Tests requires an API key to be exported and you will be charged for usage. It is recommended to let the CI system handle integration tests.
+> 🚧 Warning: Integration Tests requires an API key to be exported and you will be charged for usage. They are not run on push/PR; trigger the `integration-tests` workflow manually from Actions if needed.
 
 ```bash
 make integration_tests
