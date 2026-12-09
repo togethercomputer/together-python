@@ -19,28 +19,29 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
-    - name: Set up Python ${{ matrix.python-version }} + Poetry ${{ env.POETRY_VERSION }}
-      uses: "./.github/actions/poetry_setup"
+
+    # Intentionally no actions/cache and no ./.github/actions/poetry_setup:
+    # that composite restores Poetry binary + virtualenv caches that test/PR
+    # workflows also write. A compromised dev-only dependency (e.g. a pytest
+    # plugin) could plant files there and change what we publish to PyPI.
+    - name: Set up Python ${{ matrix.python-version }}
+      id: setup-python
+      uses: actions/setup-python@v5
       with:
         python-version: ${{ matrix.python-version }}
-        poetry-version: ${{ env.POETRY_VERSION }}
-        cache-key: core
-        working-directory: .
 
-    - name: Set up cache
-      uses: actions/cache@v4
-      with:
-        path: .venv
-        key: venv-${{ matrix.python-version }}-${{ hashFiles('pyproject.toml') }}-${{ hashFiles('poetry.lock') }}
+    - name: Install Poetry ${{ env.POETRY_VERSION }}
+      run: pipx install "poetry==${{ env.POETRY_VERSION }}" --python "${{ steps.setup-python.outputs.python-path }}"
 
-    - name: Install dependencies
+    - name: Install runtime dependencies only
       run: |
         poetry config virtualenvs.in-project true
-        poetry install
+        # --only main: never pull quality/tests/examples groups into the release env.
+        # Poetry verifies package hashes from poetry.lock on install.
+        poetry install --only main --no-interaction --no-ansi
 
     - name: Build
-      run: |
-        poetry build
+      run: poetry build --no-interaction --no-ansi
 
     - name: Publish distribution to PyPI
       if: startsWith(github.ref, 'refs/tags')
