@@ -4,9 +4,6 @@ on:
   release:
     types: [published]
 
-env:
-  POETRY_VERSION: "2.5.1"
-
 permissions:
   contents: read
 
@@ -30,8 +27,8 @@ jobs:
       with:
         python-version: ${{ matrix.python-version }}
 
-    - name: Install Poetry ${{ env.POETRY_VERSION }}
-      run: pipx install "poetry==${{ env.POETRY_VERSION }}" --python "${{ steps.setup-python.outputs.python-path }}"
+    - name: Install Poetry 2.5.1
+      run: pipx install "poetry==2.5.1" --python "${{ steps.setup-python.outputs.python-path }}"
 
     - name: Install runtime dependencies only
       run: |
