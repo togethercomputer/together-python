@@ -98,8 +98,11 @@ def convert_bytes(num: float) -> str | None:
     Returns:
         str: Human-readable representation of the size.
     """
-    for unit in ["B", "KB", "MB", "GB", "TB", "PB"]:
-        if num < 1024.0:
+    units = ["B", "KB", "MB", "GB", "TB", "PB"]
+    for unit in units:
+        # Compare the rounded value, so that 1023.96 KB is shown as 1.0 MB
+        # instead of "1024.0 KB". The last unit has nothing to roll over to.
+        if num < 1024.0 and (round(num, 1) < 1024.0 or unit == units[-1]):
             return "{:.1f} {}".format(num, unit)
         num /= 1024.0
 
