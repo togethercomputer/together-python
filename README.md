@@ -535,3 +535,5 @@ together models list
 ## Contributing
 
 Refer to the [Contributing Guide](CONTRIBUTING.md)
+
+[![License: Apache](https://img.shields.io/badge/License-Apache-yellow.svg)](./LICENSE)
