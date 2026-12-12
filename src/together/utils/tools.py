@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 import re
 from typing import Any
 
@@ -116,8 +116,9 @@ def convert_unix_timestamp(timestamp: int) -> str:
     Returns:
         str: Human-readable date and time string.
     """
-    # Convert Unix timestamp to datetime object
-    dt_object = datetime.fromtimestamp(timestamp)
+    # Convert Unix timestamp to a timezone-aware UTC datetime object, since the
+    # formatted string below ends in "Z" (UTC)
+    dt_object = datetime.fromtimestamp(timestamp, tz=timezone.utc)
 
     # Format datetime object as ISO 8601 string
     iso_format = dt_object.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
