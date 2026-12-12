@@ -759,3 +759,8 @@ class AioHTTPSession(AsyncContextManager[aiohttp.ClientSession]):
 
         if self._should_close_session:
             await self._session.__aexit__(exc_type, exc_value, traceback)
+
+                raise error.APIConnectionError(
+                    "Error reading API response"
+                ) from e
+
