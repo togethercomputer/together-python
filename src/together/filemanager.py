@@ -237,9 +237,11 @@ class DownloadManager:
                         pbar.update(len(chunk))
                         temp_file.write(chunk)
 
-            # Raise exception if remote file size does not match downloaded file size
-            if os.stat(temp_file.name).st_size != file_size:
-                DownloadError(
+            # Raise exception if remote file size does not match downloaded file size.
+            # Only checked when file_size > 0 (i.e. the server provided Content-Length).
+            if file_size and os.stat(temp_file.name).st_size != file_size:
+                os.remove(temp_file.name)
+                raise DownloadError(
                     f"Downloaded file size `{pbar.n}` bytes does not match "
                     f"remote file size `{file_size}` bytes."
                 )
