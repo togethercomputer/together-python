@@ -2,12 +2,41 @@ from datetime import datetime, timezone
 
 import pytest
 
-from together.cli.api.utils import generate_progress_bar
+from together.cli.api.utils import BOOL_WITH_AUTO, generate_progress_bar
 from together.types.finetune import (
     FinetuneResponse,
     FinetuneProgress,
     FinetuneJobStatus,
 )
+
+
+class TestBooleanWithAutoParamType:
+    """Tests for BooleanWithAutoParamType.convert.
+
+    Regression for: https://github.com/togethercomputer/together-python/issues/496
+    bool(value) is always True for any non-empty string, so '--train-on-inputs false'
+    silently enabled training on inputs.
+    """
+
+    @pytest.mark.parametrize("value", ["true", "True", "TRUE", "1", "yes", "y", "on", "t"])
+    def test_truthy_strings_return_true(self, value):
+        assert BOOL_WITH_AUTO.convert(value, None, None) is True
+
+    @pytest.mark.parametrize("value", ["false", "False", "FALSE", "0", "no", "n", "off", "f"])
+    def test_falsy_strings_return_false(self, value):
+        assert BOOL_WITH_AUTO.convert(value, None, None) is False
+
+    def test_auto_returns_auto_string(self):
+        assert BOOL_WITH_AUTO.convert("auto", None, None) == "auto"
+
+    def test_bool_passthrough(self):
+        assert BOOL_WITH_AUTO.convert(True, None, None) is True
+        assert BOOL_WITH_AUTO.convert(False, None, None) is False
+
+    @pytest.mark.parametrize("value", ["maybe", "2", "enabled", "disabled", ""])
+    def test_invalid_values_fail(self, value):
+        with pytest.raises(Exception):  # click.exceptions.BadParameter
+            BOOL_WITH_AUTO.convert(value, None, None)
 
 
 def create_finetune_response(

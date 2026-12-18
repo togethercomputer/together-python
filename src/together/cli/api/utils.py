@@ -38,20 +38,24 @@ class BooleanWithAutoParamType(click.ParamType):
     name = "boolean_or_auto"
 
     def convert(
-        self, value: str, param: click.Parameter | None, ctx: click.Context | None
+        self, value: str | bool, param: click.Parameter | None, ctx: click.Context | None
     ) -> bool | Literal["auto"] | None:
+        if isinstance(value, bool):
+            return value
         if value == "auto":
             return "auto"
-        try:
-            return bool(value)
-        except ValueError:
-            self.fail(
-                _("{value!r} is not a valid {type}.").format(
-                    value=value, type=self.name
-                ),
-                param,
-                ctx,
-            )
+        lower = value.lower()
+        if lower in ("1", "true", "t", "yes", "y", "on"):
+            return True
+        if lower in ("0", "false", "f", "no", "n", "off"):
+            return False
+        self.fail(
+            _("{value!r} is not a valid {type}.").format(
+                value=value, type=self.name
+            ),
+            param,
+            ctx,
+        )
 
 
 INT_WITH_MAX = AutoIntParamType()
