@@ -469,6 +469,24 @@ def test_check_jsonl_invalid_weight_float(tmp_path: Path):
     assert "Weight must be an integer" in report["message"]
 
 
+def test_check_jsonl_invalid_weight_bool(tmp_path: Path):
+    file = tmp_path / "invalid_weight_bool.jsonl"
+    content = [
+        {
+            "messages": [
+                {"role": "user", "content": "Hello", "weight": False},
+                {"role": "assistant", "content": "Hi there!", "weight": True},
+            ]
+        }
+    ]
+    with file.open("w") as f:
+        f.write("\n".join(json.dumps(item) for item in content))
+
+    report = check_file(file)
+    assert not report["is_check_passed"]
+    assert "Weight must be an integer" in report["message"]
+
+
 def test_check_jsonl_invalid_weight(tmp_path: Path):
     file = tmp_path / "invalid_weight.jsonl"
     content = [

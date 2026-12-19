@@ -196,7 +196,8 @@ def _check_message_weight(
     """
     if "weight" in message:
         weight = message["weight"]
-        if not isinstance(weight, int):
+        # bool is an int subclass, so `true`/`false` would otherwise pass
+        if isinstance(weight, bool) or not isinstance(weight, int):
             raise InvalidFileFormatError(
                 message=f"Weight must be an integer on line {idx + 1}.",
                 line_number=idx + 1,
