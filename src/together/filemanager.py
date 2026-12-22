@@ -226,6 +226,11 @@ class DownloadManager:
                 if not fetch_metadata:
                     file_size = int(response.headers.get("content-length", 0))
 
+                # iter_content() decodes a Content-Encoding such as gzip, so the
+                # bytes written are not comparable to the encoded size.
+                content_encoding = response.headers.get("content-encoding", "")
+                size_checkable = content_encoding.lower() in ("", "identity")
+
                 with tqdm(
                     total=file_size,
                     unit="B",
@@ -237,9 +242,15 @@ class DownloadManager:
                         pbar.update(len(chunk))
                         temp_file.write(chunk)
 
-            # Raise exception if remote file size does not match downloaded file size
-            if os.stat(temp_file.name).st_size != file_size:
-                DownloadError(
+            # Raise exception if remote file size does not match downloaded file size.
+            # Only checked when the size is known and the body was not content-encoded.
+            if (
+                file_size
+                and size_checkable
+                and os.stat(temp_file.name).st_size != file_size
+            ):
+                os.remove(temp_file.name)
+                raise DownloadError(
                     f"Downloaded file size `{pbar.n}` bytes does not match "
                     f"remote file size `{file_size}` bytes."
                 )
