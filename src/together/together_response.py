@@ -9,7 +9,10 @@ class TogetherResponse:
     """
 
     def __init__(self, data: Any, headers: Dict[str, Any]):
-        self._headers = headers
+        # HTTP header names are case-insensitive, but binary streaming
+        # passes dict(result.headers), which loses the case-insensitive
+        # mapping type. Normalize once so lookups below always match.
+        self._headers = {str(key).lower(): value for key, value in headers.items()}
         self.data = data
 
     @property
