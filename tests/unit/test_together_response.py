@@ -19,6 +19,13 @@ def test_response_metadata_headers_are_case_insensitive() -> None:
     assert response.processed_by == "host-1"
     assert response.response_ms == 13
 
+    # The stored mapping is exposed as TogetherException.headers, so it
+    # must stay case-insensitive for callers too, without rewriting the
+    # header names the server sent.
+    assert response._headers["CF-Ray"] == "abc123"
+    assert response._headers["x-ratelimit-remaining"] == "7"
+    assert "CF-RAY" in list(response._headers)
+
 
 def test_response_metadata_headers_missing() -> None:
     response = TogetherResponse(data={}, headers={})
