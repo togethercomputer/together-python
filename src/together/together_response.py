@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Any, Dict
 
+from requests.structures import CaseInsensitiveDict
+
 
 class TogetherResponse:
     """
@@ -9,7 +11,13 @@ class TogetherResponse:
     """
 
     def __init__(self, data: Any, headers: Dict[str, Any]):
-        self._headers = headers
+        # HTTP header names are case-insensitive, but binary streaming
+        # passes dict(result.headers), which loses the case-insensitive
+        # mapping type. Re-wrap so lookups match at any capitalization,
+        # including via TogetherException.headers, which exposes this
+        # mapping. CaseInsensitiveDict also preserves the original
+        # capitalization of each header name.
+        self._headers: Dict[str, Any] = CaseInsensitiveDict(headers)
         self.data = data
 
     @property

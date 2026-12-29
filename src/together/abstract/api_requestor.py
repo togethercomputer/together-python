@@ -122,6 +122,12 @@ class APIRequestor:
         if not response_headers:
             return None
 
+        # Callers pass dict(result.headers), which preserves the server's
+        # capitalization; header names are case-insensitive.
+        response_headers = {
+            str(key).lower(): value for key, value in response_headers.items()
+        }
+
         # First, try the non-standard `retry-after-ms` header for milliseconds,
         # which is more precise than integer-seconds `retry-after`
         try:
